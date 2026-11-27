@@ -709,6 +709,15 @@ if ('serviceWorker' in navigator) {
     const steps = 'To install B2B Whistle Report on iPhone:\n\n1. Open this page in Safari (not inside WhatsApp). In WhatsApp, tap the compass/Safari icon or "Open in Safari".\n2. Tap the ••• button next to the address bar (or the Share icon).\n3. Tap Share.\n4. Scroll down and tap "Add to Home Screen" (tap "View More" if you do not see it).\n5. Tap Add. The app icon will appear on your Home Screen.';
     (msg || banner).addEventListener('click', () => alert(steps));
   })();
+  /* ---------- iPhone/iPad: open the full dashboard directly (Safari blocks Google sign-in inside frames) ---------- */
+  (function iosDashboard() {
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const old = document.getElementById('dashBtn');
+    if (!ios || !old) return;
+    const b = old.cloneNode(true);
+    old.replaceWith(b);
+    b.addEventListener('click', () => { window.location.href = DASH_URL + '?page=scan'; });
+  })();
   /* ---------- start ---------- */
 if (S.token) showApp(); else showLogin();
 </script>
