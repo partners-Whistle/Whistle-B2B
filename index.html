@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F3A40" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1C1E" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Whistle B2B">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>B2B Whistle Report</title>
+<style>
+  :root {
+    --ink: #0F3A40;
+    --brand: #127C8C;
+    --brand-ink: #FFFFFF;
+    --page: #EEF3F3;
+    --surface: #FFFFFF;
+    --line: #D3DFE0;
+    --muted: #5B7275;
+    --text: #13282B;
+    --draft: #E39A2D;
+    --draft-bg: #FFF4E0;
+    --ok: #2E7D5B;
+    --danger: #B83A26;
+    --shadow: 0 1px 2px rgba(15, 58, 64, .08);
+    --radius-lg: 14px;
+    --radius-sm: 8px;
+    --font: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #E3EEEF;
+      --brand: #3FB6C6;
+      --brand-ink: #062226;
+      --page: #0F1C1E;
+      --surface: #16282B;
+      --line: #2A4246;
+      --muted: #93AAAD;
+      --text: #E3EEEF;
+      --draft: #F0B04F;
+      --draft-bg: #3A2C12;
+      --ok: #5CC08E;
+      --danger: #F07A64;
+      --shadow: none;
+      color-scheme: dark;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.45;
+    background: var(--page);
+    color: var(--text);
+    -webkit-tap-highlight-color: transparent;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  /* Buttons */
+  .btn {
+    min-height: 40px; padding: 0 16px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface);
+    font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn-primary { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+  .btn-draft { background: var(--draft); border-color: var(--draft); color: #2B1A00; }
+  .btn-quiet { background: transparent; border-color: transparent; color: var(--brand); padding: 0 8px; }
+
+  /* Login */
+  #loginView {
+    min-height: 100vh; display: grid; place-items: center; padding: 24px;
+  }
+  .login-card {
+    width: 100%; max-width: 380px; background: var(--surface);
+    border: 1px solid var(--line); border-radius: var(--radius-lg);
+    padding: 32px 28px; box-shadow: var(--shadow);
+  }
+  .login-card img { width: 56px; height: 56px; border-radius: 14px; display: block; margin-bottom: 20px; }
+  .login-card h1 { font-size: 24px; line-height: 1.2; margin: 0 0 6px; color: var(--ink); font-weight: 700; }
+  .login-card p { margin: 0 0 24px; color: var(--muted); }
+  .field { display: block; margin-bottom: 16px; }
+  .field span { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
+  .field input, .toolbar input, .toolbar select {
+    width: 100%; min-height: 44px; padding: 0 12px; font-size: 16px;
+    border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface);
+  }
+  .login-card .btn { width: 100%; min-height: 46px; margin-top: 8px; }
+  .form-error { color: var(--danger); font-size: 14px; min-height: 20px; margin: 4px 0 0; }
+
+  /* App shell */
+  header.top {
+    position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+    background: var(--ink); color: var(--page);
+    display: flex; align-items: center; gap: 12px; padding: 12px 20px;
+  }
+  @media (prefers-color-scheme: dark) { header.top { background: var(--surface); color: var(--text); border-bottom: 1px solid var(--line); } }
+  body.app::before {
+    content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+    z-index: 30; background: var(--ink);
+  }
+  @media (prefers-color-scheme: dark) { body.app::before { background: var(--surface); } }
+  header.top img { width: 30px; height: 30px; border-radius: 8px; }
+  header.top .title { font-weight: 700; font-size: 17px; flex: 1; min-width: 0; }
+  header.top .title small { display: block; font-weight: 400; font-size: 13px; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header.top .btn { background: transparent; color: inherit; border-color: currentColor; min-height: 36px; padding: 0 14px; opacity: .9; }
+
+  main { max-width: 1800px; margin: 0 auto; padding: 20px 20px 120px; }
+
+  .install-banner {
+    display: flex; gap: 12px; align-items: center; justify-content: space-between;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
+    padding: 12px 16px; margin-bottom: 16px;
+  }
+
+  /* Status chips: real filters with counts */
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none; display: inline-flex; align-items: baseline; gap: 8px;
+    min-height: 40px; padding: 8px 16px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 500;
+  }
+  .chip b { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--page); border-color: var(--ink); }
+
+  .toolbar { display: flex; gap: 10px; margin-bottom: 14px; }
+  .toolbar .search { flex: 1; }
+  .toolbar select { width: auto; min-width: 170px; max-width: 240px; }
+
+  .summary { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
+
+  /* Desktop table */
+  .table-wrap {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
+    overflow-x: auto; box-shadow: var(--shadow);
+  }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 14px; }
+  td:nth-child(2) { white-space: nowrap; }
+  th { font-size: 13px; font-weight: 600; color: var(--muted); background: var(--surface); position: sticky; top: 0; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: none; }
+  td.col-id { font-weight: 700; color: var(--ink); white-space: nowrap; }
+  td.col-remark { min-width: 250px; width: 22%; }
+  tr.has-draft td:first-child { box-shadow: inset 4px 0 0 var(--draft); }
+  tr.has-draft { background: var(--draft-bg); }
+
+  .remark-box textarea {
+    width: 100%; min-height: 64px; resize: vertical; padding: 8px 10px; font-size: 15px;
+    border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface);
+  }
+  tr.has-draft .remark-box textarea { border-color: var(--draft); }
+  .remark-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; min-height: 28px; }
+  .draft-flag { color: var(--draft); font-size: 13px; font-weight: 600; display: none; }
+  tr.has-draft .draft-flag { display: inline; }
+  .remark-info { color: var(--muted); font-size: 13px; }
+  tr.has-draft .remark-info { display: none; }
+  @media (prefers-color-scheme: light) { .draft-flag { color: #9A5B00; } }
+
+  .status-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--page); border: 1px solid var(--line); font-size: 13px; font-weight: 600; white-space: nowrap; }
+
+  .empty, .loading { text-align: center; padding: 56px 20px; color: var(--muted); }
+  .empty strong { display: block; color: var(--text); font-size: 17px; margin-bottom: 4px; }
+
+  .pager { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; }
+  .pager span { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+
+  /* Draft bar: the one loud element */
+  .draft-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: var(--surface); border-top: 3px solid var(--draft);
+    padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
+    display: flex; align-items: center; gap: 12px; justify-content: center;
+    box-shadow: 0 -6px 20px rgba(15, 58, 64, .12);
+    transform: translateY(110%); transition: transform .2s ease;
+  }
+  .draft-bar.show { transform: translateY(0); }
+  .draft-bar .count { flex: 1; max-width: 900px; font-weight: 600; }
+
+  /* History sheet */
+  dialog {
+    border: none; padding: 0; width: min(560px, 100%); max-height: 80vh;
+    border-radius: var(--radius-lg); background: var(--surface); color: var(--text);
+  }
+  dialog::backdrop { background: rgba(6, 20, 22, .45); }
+  .dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  .dlg-head h2 { margin: 0; font-size: 18px; }
+  .dlg-body { padding: 8px 20px 20px; overflow-y: auto; max-height: calc(80vh - 64px); }
+  .hist-item { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .hist-item:last-child { border-bottom: none; }
+  .hist-item p { margin: 0 0 4px; white-space: pre-wrap; }
+  .hist-item small { color: var(--muted); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 60;
+    transform: translateX(-50%); background: var(--ink); color: var(--page);
+    padding: 12px 18px; border-radius: 12px; max-width: calc(100% - 32px); font-weight: 500;
+  }
+  .toast.error { background: var(--danger); color: #fff; }
+
+  /* Phone layout: rows become cards */
+  @media (max-width: 760px) {
+    header.top { padding: 10px 16px; }
+    main { padding: 14px 12px 130px; }
+    .toolbar { flex-wrap: wrap; }
+    .toolbar .search { flex: 1 1 100%; }
+    .toolbar select { flex: 1 1 40%; min-width: 0; max-width: none; }
+    .table-wrap { background: transparent; border: none; box-shadow: none; overflow: visible; }
+    table, tbody, tr, td { display: block; width: 100%; }
+    thead { display: none; }
+    tr {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
+      margin-bottom: 12px; padding: 12px 14px; box-shadow: var(--shadow);
+    }
+    tr.has-draft { border-color: var(--draft); }
+    tr.has-draft td:first-child { box-shadow: none; }
+    td, td:nth-child(2) { border: none; padding: 4px 0; display: flex; gap: 12px; justify-content: space-between; font-size: 15px; white-space: normal; }
+    td::before { content: attr(data-label); color: var(--muted); font-size: 14px; flex: none; }
+    td > span.val { text-align: right; overflow-wrap: anywhere; }
+    td.col-id { font-size: 17px; padding-bottom: 8px; }
+    td.col-id::before { content: none; }
+    td.col-remark { display: block; width: 100%; min-width: 0; padding-top: 10px; margin-top: 6px; border-top: 1px solid var(--line); }
+    td.col-remark::before { display: block; margin-bottom: 6px; }
+    .draft-bar { gap: 8px; padding-left: 12px; padding-right: 12px; }
+    .draft-bar .count { font-size: 14px; }
+    dialog { margin: auto 0 0; width: 100%; max-width: 100%; border-radius: 18px 18px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) { .draft-bar { transition: none; } }
+</style>
+</head>
+<body>
+
+<!-- Sign in -->
+<section id="loginView" hidden>
+  <form class="login-card" id="loginForm" novalidate>
+    <img src="icons/icon-192.png" alt="">
+    <h1>B2B Whistle Report</h1>
+    <p>Sign in with your work email and app PIN.</p>
+    <label class="field"><span>Email</span>
+      <input id="loginEmail" type="email" autocomplete="username" inputmode="email" required>
+    </label>
+    <label class="field"><span>PIN</span>
+      <input id="loginPin" type="password" autocomplete="current-password" inputmode="numeric" required>
+    </label>
+    <p class="form-error" id="loginError" role="alert"></p>
+    <button class="btn btn-primary" type="submit" id="loginBtn">Sign in</button>
+    <p style="margin:16px 0 0;font-size:14px">Don’t have a PIN? Ask your admin to add you.</p>
+  </form>
+</section>
+
+<!-- App -->
+<section id="appView" hidden>
+  <header class="top">
+    <img src="icons/icon-192.png" alt="">
+    <div class="title">B2B Whistle Report<small id="userName"></small></div>
+    <button class="btn" id="installBtn" hidden>Install app</button>
+    <button class="btn" id="logoutBtn">Sign out</button>
+  </header>
+
+  <main>
+    <div class="install-banner" id="iosBanner" hidden>
+      <span>Install this app: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</span>
+      <button class="btn btn-quiet" id="iosBannerClose">Dismiss</button>
+    </div>
+
+    <div class="chips" id="chips" role="group" aria-label="Filter by status"></div>
+
+    <div class="toolbar">
+      <input class="search" id="search" type="search" placeholder="Search order, patient, partner or clinic" autocomplete="off" aria-label="Search cases">
+      <span id="filterBox" style="display:contents"></span>
+      <button class="btn" id="refreshBtn">Refresh</button>
+    </div>
+
+    <p class="summary" id="summary"></p>
+    <div id="list"><div class="loading">Loading cases…</div></div>
+
+    <div class="pager" id="pager" hidden>
+      <button class="btn" id="prevBtn">Previous</button>
+      <span id="pageInfo"></span>
+      <button class="btn" id="nextBtn">Next</button>
+    </div>
+  </main>
+
+  <div class="draft-bar" id="draftBar" aria-live="polite">
+    <span class="count" id="draftCount"></span>
+    <button class="btn" id="discardBtn">Discard</button>
+    <button class="btn btn-draft" id="submitBtn">Submit all</button>
+  </div>
+</section>
+
+<dialog id="historyDlg" aria-labelledby="historyTitle">
+  <div class="dlg-head">
+    <h2 id="historyTitle">Remarks history</h2>
+    <button class="btn btn-quiet" id="historyClose">Close</button>
+  </div>
+  <div class="dlg-body" id="historyBody"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+/* ============================================================
+   SETTINGS: paste your Apps Script web app URL (ends in /exec)
+   ============================================================ */
+const API_URL = 'https://script.google.com/macros/s/AKfycbzA538--40tDrBmk2l6PsvnDBoj63sigTiha0G3TOoic3viXRuucref5mZvu3pY0A1j/exec';
+const PAGE_SIZE = 25;
+
+/* ---------- state ---------- */
+const S = {
+  token: lsGet('wb_token'),
+  user: JSON.parse(lsGet('wb_user') || 'null'),
+  meta: null,
+  data: null,
+  filters: { search: '', status: '', page: 1, filters: {} },
+  drafts: JSON.parse(lsGet('wb_drafts') || '{}'),  // { orderId: { text } }
+  reqId: 0,
+  installPrompt: null
+};
+
+const $ = id => document.getElementById(id);
+
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function saveDrafts() { lsSet('wb_drafts', JSON.stringify(S.drafts)); }
+
+/* ---------- API ---------- */
+async function api(action, payload) {
+  if (API_URL.indexOf('PASTE') === 0) throw new Error('The app isn’t connected yet. Add the Apps Script URL in index.html.');
+  let res;
+  try {
+    res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // avoids a CORS preflight
+      body: JSON.stringify(Object.assign({ action: action, token: S.token }, payload || {})),
+      redirect: 'follow'
+    });
+  } catch (e) {
+    throw new Error('No internet connection. Check your connection and tap Refresh.');
+  }
+  let body;
+  try { body = await res.json(); } catch (e) { throw new Error('The server sent an unexpected response. Check the Apps Script deployment.'); }
+  if (!body.ok) {
+    if (body.code === 'AUTH') { signOut(body.error); }
+    const err = new Error(body.error || 'Request failed.');
+    err.code = body.code;
+    throw err;
+  }
+  return body.data;
+}
+
+/* ---------- views ---------- */
+function showLogin(message) {
+  document.body.classList.remove('app');
+  $('appView').hidden = true;
+  $('loginView').hidden = false;
+  $('loginError').textContent = message || '';
+  if (S.user && S.user.email) $('loginEmail').value = S.user.email;
+  ($('loginEmail').value ? $('loginPin') : $('loginEmail')).focus();
+}
+
+function showApp() {
+  document.body.classList.add('app');
+  $('loginView').hidden = true;
+  $('appView').hidden = false;
+  $('userName').textContent = S.user ? S.user.name : '';
+  maybeShowIosBanner();
+  if (S.installPrompt) $('installBtn').hidden = false;
+  init();
+}
+
+function signOut(message) {
+  S.token = null;
+  lsSet('wb_token', null);
+  showLogin(message);
+}
+
+/* ---------- login ---------- */
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('loginEmail').value.trim();
+  const pin = $('loginPin').value.trim();
+  if (!email || !pin) { $('loginError').textContent = 'Enter your email and PIN.'; return; }
+  $('loginBtn').disabled = true;
+  $('loginBtn').textContent = 'Signing in…';
+  $('loginError').textContent = '';
+  try {
+    const d = await api('login', { email: email, pin: pin });
+    S.token = d.token; S.user = d.user;
+    lsSet('wb_token', d.token); lsSet('wb_user', JSON.stringify(d.user));
+    $('loginPin').value = '';
+    showApp();
+  } catch (err) {
+    $('loginError').textContent = err.message;
+  } finally {
+    $('loginBtn').disabled = false;
+    $('loginBtn').textContent = 'Sign in';
+  }
+});
+
+$('logoutBtn').addEventListener('click', () => {
+  const n = Object.keys(S.drafts).length;
+  if (n && !confirm(n + ' remark' + (n > 1 ? 's are' : ' is') + ' not submitted. They stay saved on this device. Sign out anyway?')) return;
+  signOut();
+});
+
+/* ---------- load data ---------- */
+async function init() {
+  try {
+    S.meta = await api('bootstrap');
+    S.user = S.meta.user;
+    lsSet('wb_user', JSON.stringify(S.user));
+    $('userName').textContent = S.user.name;
+    $('filterBox').innerHTML = S.meta.filters.map(f => {
+      const label = f.column.replace(/^(Current|Grouped)\s+/i, '');
+      return '<select data-col="' + esc(f.column) + '" aria-label="Filter by ' + esc(label) + '">' +
+        '<option value="">All ' + esc(/y$/i.test(label) ? label.slice(0, -1) + 'ies' : label + 's') + '</option>' +
+        f.options.map(o => '<option value="' + esc(o) + '"' + (S.filters.filters[f.column] === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('') +
+        '</select>';
+    }).join('');
+  } catch (err) {
+    if (err.code !== 'AUTH') showError(err.message);
+    return;
+  }
+  loadCases();
+}
+
+async function loadCases() {
+  const id = ++S.reqId;
+  $('list').innerHTML = '<div class="loading">Loading cases…</div>';
+  $('pager').hidden = true;
+  try {
+    const d = await api('getCases', Object.assign({ pageSize: PAGE_SIZE }, S.filters));
+    if (id !== S.reqId) return; // a newer search replaced this one
+    S.data = d;
+    S.filters.page = d.page;
+    render();
+  } catch (err) {
+    if (id !== S.reqId || err.code === 'AUTH') return;
+    $('list').innerHTML = '<div class="empty"><strong>Cases couldn’t load</strong>' + esc(err.message) + '</div>';
+  }
+}
+
+/* ---------- render ---------- */
+function render() {
+  const d = S.data;
+
+  // status chips
+  const chips = [{ key: '', label: 'All', n: d.all }]
+    .concat(Object.keys(d.statusCounts).sort().map(k => ({ key: k, label: k, n: d.statusCounts[k] })));
+  $('chips').hidden = !S.meta.hasStatus;
+  $('chips').innerHTML = chips.map(c =>
+    '<button class="chip" data-status="' + esc(c.key) + '" aria-pressed="' + (S.filters.status === c.key) + '">' +
+    esc(c.label) + ' <b>' + c.n + '</b></button>').join('');
+
+  const from = d.total ? (d.page - 1) * d.pageSize + 1 : 0;
+  const to = Math.min(d.page * d.pageSize, d.total);
+  $('summary').textContent = d.total ? 'Showing ' + from + '–' + to + ' of ' + d.total + ' cases' : '';
+
+  if (!d.rows.length) {
+    $('list').innerHTML = '<div class="empty"><strong>No cases match</strong>Try a different search or clear the filters.</div>';
+    $('pager').hidden = true;
+    updateDraftBar();
+    return;
+  }
+
+  // drop drafts that already match what's saved
+  d.rows.forEach(r => {
+    const dr = S.drafts[r.id];
+    if (dr && dr.text.trim() === r.remark.trim()) delete S.drafts[r.id];
+  });
+  saveDrafts();
+
+  const idCol = S.meta.idColumn;
+  const head = d.columns.map(c => '<th>' + esc(c) + '</th>').join('') + '<th>Remarks</th>';
+  const body = d.rows.map(r => {
+    const draft = S.drafts[r.id];
+    const value = draft ? draft.text : r.remark;
+    const cells = d.columns.map(c => {
+      const v = r.cells[c];
+      const isId = c === idCol;
+      const isStatus = /status/i.test(c) && v;
+      const inner = isStatus ? '<span class="status-pill">' + esc(v) + '</span>' : esc(v || '—');
+      return '<td class="' + (isId ? 'col-id' : '') + '" data-label="' + esc(c) + '"><span class="val">' + inner + '</span></td>';
+    }).join('');
+    const info = r.remarkTime ? 'Updated ' + r.remarkTime + (r.remarkBy ? ' by ' + r.remarkBy : '') : 'No remarks yet';
+    return '<tr data-id="' + esc(r.id) + '" class="' + (draft ? 'has-draft' : '') + '">' + cells +
+      '<td class="col-remark" data-label="Remarks"><div class="remark-box">' +
+      '<textarea rows="2" placeholder="Add a remark" aria-label="Remark for ' + esc(r.id) + '">' + esc(value) + '</textarea>' +
+      '<div class="remark-meta"><span class="draft-flag">Not submitted</span><span class="remark-info">' + esc(info) + '</span>' +
+      '<button class="btn btn-quiet history-btn" type="button">History</button></div></div></td></tr>';
+  }).join('');
+
+  $('list').innerHTML = '<div class="table-wrap"><table><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>';
+
+  $('pager').hidden = d.pages <= 1;
+  $('pageInfo').textContent = 'Page ' + d.page + ' of ' + d.pages;
+  $('prevBtn').disabled = d.page <= 1;
+  $('nextBtn').disabled = d.page >= d.pages;
+  updateDraftBar();
+}
+
+/* ---------- drafts ---------- */
+$('list').addEventListener('input', e => {
+  if (e.target.tagName !== 'TEXTAREA') return;
+  const tr = e.target.closest('tr');
+  const id = tr.dataset.id;
+  const row = S.data.rows.find(r => r.id === id);
+  const text = e.target.value;
+  if (row && text.trim() === row.remark.trim()) delete S.drafts[id];
+  else S.drafts[id] = { text: text };
+  tr.classList.toggle('has-draft', !!S.drafts[id]);
+  saveDrafts();
+  updateDraftBar();
+});
+
+function updateDraftBar() {
+  const n = Object.keys(S.drafts).length;
+  $('draftBar').classList.toggle('show', n > 0);
+  $('draftCount').textContent = n + ' remark' + (n === 1 ? '' : 's') + ' not submitted';
+  $('submitBtn').textContent = 'Submit ' + n;
+}
+
+$('discardBtn').addEventListener('click', () => {
+  const n = Object.keys(S.drafts).length;
+  if (!confirm('Discard ' + n + ' unsubmitted remark' + (n === 1 ? '' : 's') + '?')) return;
+  S.drafts = {};
+  saveDrafts();
+  render();
+});
+
+$('submitBtn').addEventListener('click', async () => {
+  const items = Object.keys(S.drafts)
+    .filter(id => S.drafts[id].text.trim())
+    .map(id => ({ id: id, remark: S.drafts[id].text }));
+  if (!items.length) { showError('Remarks can’t be empty. Type a remark or tap Discard.'); return; }
+  $('submitBtn').disabled = true; $('discardBtn').disabled = true;
+  $('submitBtn').textContent = 'Submitting…';
+  try {
+    const res = await api('saveRemarks', { items: items });
+    res.saved.forEach(s => {
+      delete S.drafts[s.id];
+      const r = S.data && S.data.rows.find(x => x.id === s.id);
+      if (r) { r.remark = s.remark; r.remarkTime = s.time; r.remarkBy = s.by; }
+    });
+    saveDrafts();
+    render();
+    if (res.failed.length) {
+      showError(res.saved.length + ' submitted. ' + res.failed.length + ' failed: ' +
+        res.failed.map(f => f.id + ' (' + f.reason + ')').join(', '));
+    } else {
+      showToast(res.saved.length + ' remark' + (res.saved.length === 1 ? '' : 's') + ' submitted');
+    }
+  } catch (err) {
+    if (err.code !== 'AUTH') showError(err.message + ' Your remarks are still saved on this device.');
+  } finally {
+    $('submitBtn').disabled = false; $('discardBtn').disabled = false;
+    updateDraftBar();
+  }
+});
+
+/* ---------- history ---------- */
+$('list').addEventListener('click', async e => {
+  const btn = e.target.closest('.history-btn');
+  if (!btn) return;
+  const id = btn.closest('tr').dataset.id;
+  $('historyTitle').textContent = 'Remarks history for ' + id;
+  $('historyBody').innerHTML = '<div class="loading">Loading history…</div>';
+  $('historyDlg').showModal();
+  try {
+    const items = await api('getHistory', { id: id });
+    $('historyBody').innerHTML = items.length
+      ? items.map(h => '<div class="hist-item"><p>' + esc(h.remark || '(cleared)') + '</p><small>' +
+          esc(h.by) + ', ' + esc(h.time) + '</small></div>').join('')
+      : '<div class="empty"><strong>No remarks yet</strong>Remarks you submit for this case will appear here.</div>';
+  } catch (err) {
+    $('historyBody').innerHTML = '<div class="empty"><strong>History couldn’t load</strong>' + esc(err.message) + '</div>';
+  }
+});
+$('historyClose').addEventListener('click', () => $('historyDlg').close());
+$('historyDlg').addEventListener('click', e => { if (e.target === $('historyDlg')) $('historyDlg').close(); });
+
+/* ---------- filters ---------- */
+$('chips').addEventListener('click', e => {
+  const c = e.target.closest('.chip');
+  if (!c) return;
+  S.filters.status = c.dataset.status;
+  S.filters.page = 1;
+  loadCases();
+});
+
+let searchTimer;
+$('search').addEventListener('input', e => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    S.filters.search = e.target.value.trim();
+    S.filters.page = 1;
+    loadCases();
+  }, 400);
+});
+
+$('filterBox').addEventListener('change', e => {
+  const col = e.target.dataset.col;
+  if (!col) return;
+  if (e.target.value) S.filters.filters[col] = e.target.value;
+  else delete S.filters.filters[col];
+  S.filters.page = 1;
+  loadCases();
+});
+
+$('refreshBtn').addEventListener('click', loadCases);
+$('prevBtn').addEventListener('click', () => { S.filters.page--; loadCases(); window.scrollTo(0, 0); });
+$('nextBtn').addEventListener('click', () => { S.filters.page++; loadCases(); window.scrollTo(0, 0); });
+
+/* ---------- messages ---------- */
+let toastTimer;
+function showToast(msg, isError) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (isError ? ' error' : '');
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, isError ? 7000 : 3000);
+}
+function showError(msg) { showToast(msg, true); }
+
+/* ---------- install ---------- */
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  S.installPrompt = e;
+  if (!$('appView').hidden) $('installBtn').hidden = false;
+});
+$('installBtn').addEventListener('click', async () => {
+  if (!S.installPrompt) return;
+  S.installPrompt.prompt();
+  await S.installPrompt.userChoice;
+  S.installPrompt = null;
+  $('installBtn').hidden = true;
+});
+window.addEventListener('appinstalled', () => { $('installBtn').hidden = true; });
+
+function maybeShowIosBanner() {
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  $('iosBanner').hidden = !(ios && !standalone && !lsGet('wb_ios_hint'));
+}
+$('iosBannerClose').addEventListener('click', () => { lsSet('wb_ios_hint', '1'); $('iosBanner').hidden = true; });
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
+/* ---------- start ---------- */
+if (S.token) showApp(); else showLogin();
+</script>
+</body>
+</html>
