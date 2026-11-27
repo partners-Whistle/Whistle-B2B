@@ -669,7 +669,38 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 
-/* ---------- start ---------- */
+/* ---------- full desktop dashboard (Scan, Partner, UNOLO, Sales) ---------- */
+  const DASH_URL = 'https://script.google.com/a/macros/whistle.in/s/AKfycbx0sWOyI577IG3S1QGCFrpmTaLpaUJv8zPMKsPIZn-SOFP2-cuFdeg4yKCKV6R7P0_6/exec';
+  (function addFullDashboard() {
+    const css = document.createElement('style');
+    css.textContent = '#dashBtn{position:fixed;right:16px;bottom:16px;z-index:50;background:#0f7a5a;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:600 14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}' +
+      '#dashPanel{position:fixed;inset:0;z-index:100;background:#fff;display:none;flex-direction:column}' +
+      '#dashPanel.open{display:flex}' +
+      '#dashBar{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#0f3d33;color:#fff;font:600 14px system-ui,sans-serif;flex-wrap:wrap}' +
+      '#dashBar button,#dashBar a{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:6px;padding:6px 10px;font:inherit;text-decoration:none;cursor:pointer}' +
+      '#dashBar button.on{background:#fff;color:#0f3d33}' +
+      '#dashFrame{flex:1;border:0;width:100%}';
+    document.head.appendChild(css);
+    const btn = document.createElement('button');
+    btn.id = 'dashBtn';
+    btn.textContent = 'Full Dashboard';
+    const panel = document.createElement('div');
+    panel.id = 'dashPanel';
+    panel.innerHTML = '<div id="dashBar"><button data-p="unolo">UNOLO</button><button data-p="partner">Partner Analysis</button><button data-p="scan">Scan Conversion</button><a id="dashOpen" target="_blank" rel="noopener">Open in browser</a><span style="flex:1"></span><button id="dashClose">Back to cases</button></div><iframe id="dashFrame" title="Full dashboard"></iframe>';
+    document.body.appendChild(btn);
+    document.body.appendChild(panel);
+    const frame = panel.querySelector('#dashFrame');
+    function openPage(p) {
+      frame.src = DASH_URL + '?page=' + p;
+      panel.querySelector('#dashOpen').href = DASH_URL + '?page=' + p;
+      panel.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+      panel.classList.add('open');
+    }
+    btn.addEventListener('click', () => openPage('scan'));
+    panel.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => openPage(b.dataset.p)));
+    panel.querySelector('#dashClose').addEventListener('click', () => panel.classList.remove('open'));
+  })();
+  /* ---------- start ---------- */
 if (S.token) showApp(); else showLogin();
 </script>
 </body>
