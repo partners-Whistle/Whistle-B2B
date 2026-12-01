@@ -753,6 +753,8 @@ if ('serviceWorker' in navigator) {
     old.replaceWith(b);
     b.addEventListener('click', () => show('scan'));
   })();
+  /* ---------- reload once when a new app version takes over, so phones always get the latest ---------- */
+  if ('serviceWorker' in navigator) { let reloaded = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } }); }
   /* ---------- start ---------- */
 if (S.token) showApp(); else showLogin();
 </script>
