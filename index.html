@@ -713,7 +713,7 @@ if ('serviceWorker' in navigator) {
   (function iosDashboard() {
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const old = document.getElementById('dashBtn');
-    if (!ios || !old) return;
+    if (!old) return;
     const b = old.cloneNode(true);
     old.replaceWith(b);
     b.addEventListener('click', () => { window.location.href = DASH_URL + '?page=scan'; });
