@@ -735,7 +735,7 @@ if ('serviceWorker' in navigator) {
     const frame = panel.querySelector('#dashFrame');
     const openLink = panel.querySelector('#dashOpen');
     if (openLink) openLink.remove();
-    const pages = [['unolo', 'UNOLO'], ['partner', 'Partner Analysis'], ['scan', 'Scan Conversion'], ['sales', 'Sales Dashboard']];
+    const pages = [['scan', 'Scan Conversion'], ['sales', 'Sales Dashboard'], ['partner', 'Partner Analysis'], ['unolo', 'UNOLO']];
     const tabs = document.createElement('div');
     tabs.id = 'dashTabs';
     pages.forEach(p => { const t = document.createElement('button'); t.dataset.page = p[0]; t.textContent = p[1]; tabs.appendChild(t); });
