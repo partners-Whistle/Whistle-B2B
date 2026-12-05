@@ -757,6 +757,66 @@ if ('serviceWorker' in navigator) {
   if ('serviceWorker' in navigator) { let reloaded = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } }); }
   /* ---------- keep the dashboard inside the app: the frame may not open pages over the whole app ---------- */
   (function lockDashFrame() { const f = document.getElementById('dashFrame'); if (f) f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals'); })();
+  /* ---------- PMS: Onboard + Place Order (same pattern as the full dashboard) ---------- */
+  const PMS_URL = 'https://script.google.com/a/macros/whistle.in/s/AKfycbyCoaeF_xTEWNyUEQj4fGiTpD5H7virfNBd3g_RG8B1kTCMhsy1I8_iPkB_NmUlhPSP/exec';
+  (function addPms() {
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const pages = [['partner_onboarding', 'Onboard'], ['design_request', 'Place Order']];
+    const css = document.createElement('style');
+    css.textContent = '#pmsBtn{position:fixed;right:16px;bottom:72px;z-index:50;background:#1d4ed8;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:600 14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}' +
+      '#pmsPanel{position:fixed;inset:0;z-index:100;background:#fff;display:none;flex-direction:column}' +
+      '#pmsPanel.open{display:flex}' +
+      '#pmsBar{display:flex;gap:8px;align-items:center;padding:6px 10px;padding-top:max(6px,env(safe-area-inset-top));background:#0f3d33;color:#fff;font:600 13px system-ui,sans-serif;flex-wrap:nowrap}' +
+      '#pmsBar button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:6px;padding:5px 10px;font:inherit;white-space:nowrap;cursor:pointer}' +
+      '#pmsBar .lbl{opacity:.8;margin-right:2px}' +
+      '#pmsTabs{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}#pmsTabs::-webkit-scrollbar{display:none}' +
+      '#pmsTabs button.on{background:#fff;color:#0f3d33}' +
+      '#pmsFrame{flex:1;border:0;width:100%}';
+    document.head.appendChild(css);
+
+    const btn = document.createElement('button');
+    btn.id = 'pmsBtn';
+    btn.textContent = 'PMS';
+    const panel = document.createElement('div');
+    panel.id = 'pmsPanel';
+    panel.innerHTML = '<div id="pmsBar"><span class="lbl">PMS</span><div id="pmsTabs"></div><button id="pmsClose">Back to cases</button></div>' +
+      '<iframe id="pmsFrame" title="PMS" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals"></iframe>';
+    document.body.appendChild(btn);
+    document.body.appendChild(panel);
+
+    const tabs = panel.querySelector('#pmsTabs');
+    const frame = panel.querySelector('#pmsFrame');
+    pages.forEach(p => { const t = document.createElement('button'); t.dataset.page = p[0]; t.textContent = p[1]; tabs.appendChild(t); });
+
+    function show(p) {
+      // iPhone/iPad: Safari blocks Google sign-in inside frames, so open the page directly
+      if (ios) { window.location.href = PMS_URL + '?page=' + p; return; }
+      frame.src = PMS_URL + '?page=' + p;
+      tabs.querySelectorAll('button').forEach(t => t.classList.toggle('on', t.dataset.page === p));
+      panel.classList.add('open');
+    }
+    tabs.querySelectorAll('button').forEach(t => t.addEventListener('click', () => show(t.dataset.page)));
+    panel.querySelector('#pmsClose').addEventListener('click', () => panel.classList.remove('open'));
+
+    // iPhone/iPad: no frame; show two large buttons that open the PMS page directly
+    if (ios) {
+      frame.remove();
+      const pick = document.createElement('div');
+      pick.style.cssText = 'flex:1;display:flex;flex-direction:column;gap:14px;padding:24px 16px;font:600 16px system-ui,sans-serif';
+      pages.forEach(p => {
+        const a = document.createElement('button');
+        a.textContent = p[1];
+        a.style.cssText = 'padding:18px;border-radius:12px;border:1.5px solid #0f3d33;background:#fff;color:#0f3d33;font:inherit;cursor:pointer';
+        a.addEventListener('click', () => show(p[0]));
+        pick.appendChild(a);
+      });
+      panel.appendChild(pick);
+      tabs.remove();
+    }
+
+    // Tapping PMS: Android/desktop opens on Onboard; iPhone opens the chooser
+    btn.addEventListener('click', () => { if (ios) panel.classList.add('open'); else show('partner_onboarding'); });
+  })();
   /* ---------- start ---------- */
 if (S.token) showApp(); else showLogin();
 </script>
