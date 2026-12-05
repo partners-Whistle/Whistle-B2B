@@ -260,7 +260,7 @@
     </label>
     <p class="form-error" id="loginError" role="alert"></p>
     <button class="btn btn-primary" type="submit" id="loginBtn">Sign in</button>
-    <p style="margin:16px 0 0;font-size:14px"><a href="#" id="forgotPin" style="color:#0f7a5a;font-weight:600">Forgot or change PIN? Email me a new PIN</a></p>
+    <p style="margin:16px 0 0;font-size:14px"><a href="#" id="forgotPin" style="color:#0f7a5a;font-weight:600">Send a new PIN to email</a></p>
     <p style="margin:8px 0 0;font-size:14px">Don’t have a PIN? Ask your admin to add you.</p>
   </form>
 </section>
@@ -424,8 +424,7 @@ $('forgotPin').addEventListener('click', async e => {
   const err = $('loginError');
   err.style.color = '';
   const email = $('loginEmail').value.trim();
-  if (!email) { err.textContent = 'Enter your work email first, then tap "Forgot or change PIN? Email me a new PIN".'; $('loginEmail').focus(); return; }
-  if (!confirm('Send a new PIN to ' + email + '? Your current PIN will stop working.')) return;
+  if (!email) { err.textContent = 'Enter your work email first, then tap "Send a new PIN to email".'; $('loginEmail').focus(); return; }
   const a = $('forgotPin');
   a.style.pointerEvents = 'none';
   a.textContent = 'Sending…';
@@ -439,7 +438,7 @@ $('forgotPin').addEventListener('click', async e => {
     err.textContent = x.message;
   } finally {
     a.style.pointerEvents = '';
-    a.textContent = 'Forgot or change PIN? Email me a new PIN';
+    a.textContent = 'Send a new PIN to email';
   }
 });
 
