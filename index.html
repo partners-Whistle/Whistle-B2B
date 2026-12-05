@@ -789,7 +789,7 @@ if ('serviceWorker' in navigator) {
   const PMS_URL = 'https://script.google.com/a/macros/whistle.in/s/AKfycbyCoaeF_xTEWNyUEQj4fGiTpD5H7virfNBd3g_RG8B1kTCMhsy1I8_iPkB_NmUlhPSP/exec';
   (function addPms() {
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const pages = [['partner_onboarding', 'Onboard'], ['design_request', 'Place Order']];
+    const pages = []; // full PMS: its own menu shows every page (Dashboards, Onboard, Place Order, Order Updates, Invoices & Payments, Manage Scans)
     const css = document.createElement('style');
     css.textContent = '#pmsBtn{position:fixed;right:16px;bottom:72px;z-index:50;background:#1d4ed8;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:600 14px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}' +
       '#pmsPanel{position:fixed;inset:0;z-index:100;background:#fff;display:none;flex-direction:column}' +
@@ -818,8 +818,9 @@ if ('serviceWorker' in navigator) {
 
     function show(p) {
       // iPhone/iPad: Safari blocks Google sign-in inside frames, so open the page directly
-      if (ios) { window.location.href = PMS_URL + '?page=' + p; return; }
-      frame.src = PMS_URL + '?page=' + p;
+      const url = PMS_URL + (p ? '?page=' + p : '');
+      if (ios) { window.location.href = url; return; }
+      frame.src = url;
       tabs.querySelectorAll('button').forEach(t => t.classList.toggle('on', t.dataset.page === p));
       panel.classList.add('open');
     }
@@ -843,7 +844,7 @@ if ('serviceWorker' in navigator) {
     }
 
     // Tapping PMS: Android/desktop opens on Onboard; iPhone opens the chooser
-    btn.addEventListener('click', () => { if (ios) panel.classList.add('open'); else show('partner_onboarding'); });
+    btn.addEventListener('click', () => show(''));
   })();
   /* ---------- start ---------- */
 if (S.token) showApp(); else showLogin();
