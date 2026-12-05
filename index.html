@@ -242,6 +242,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) { .draft-bar { transition: none; } }
+  /* Signed out: hide PMS and Full Dashboard until the user signs in */
+  body:not(.app) #dashBtn, body:not(.app) #pmsBtn, body:not(.app) #dashPanel, body:not(.app) #pmsPanel { display: none !important; }
 </style>
 </head>
 <body>
