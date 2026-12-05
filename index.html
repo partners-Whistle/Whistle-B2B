@@ -260,7 +260,8 @@
     </label>
     <p class="form-error" id="loginError" role="alert"></p>
     <button class="btn btn-primary" type="submit" id="loginBtn">Sign in</button>
-    <p style="margin:16px 0 0;font-size:14px">Don’t have a PIN? Ask your admin to add you.</p>
+    <p style="margin:16px 0 0;font-size:14px"><a href="#" id="forgotPin" style="color:#0f7a5a;font-weight:600">Forgot or change PIN? Email me a new PIN</a></p>
+    <p style="margin:8px 0 0;font-size:14px">Don’t have a PIN? Ask your admin to add you.</p>
   </form>
 </section>
 
@@ -402,6 +403,7 @@ $('loginForm').addEventListener('submit', async e => {
   $('loginBtn').disabled = true;
   $('loginBtn').textContent = 'Signing in…';
   $('loginError').textContent = '';
+  $('loginError').style.color = '';
   try {
     const d = await api('login', { email: email, pin: pin });
     S.token = d.token; S.user = d.user;
@@ -413,6 +415,31 @@ $('loginForm').addEventListener('submit', async e => {
   } finally {
     $('loginBtn').disabled = false;
     $('loginBtn').textContent = 'Sign in';
+  }
+});
+
+/* ---------- forgot / change PIN: a new PIN is emailed to the registered address ---------- */
+$('forgotPin').addEventListener('click', async e => {
+  e.preventDefault();
+  const err = $('loginError');
+  err.style.color = '';
+  const email = $('loginEmail').value.trim();
+  if (!email) { err.textContent = 'Enter your work email first, then tap "Forgot or change PIN? Email me a new PIN".'; $('loginEmail').focus(); return; }
+  if (!confirm('Send a new PIN to ' + email + '? Your current PIN will stop working.')) return;
+  const a = $('forgotPin');
+  a.style.pointerEvents = 'none';
+  a.textContent = 'Sending…';
+  try {
+    const d = await api('resetPin', { email: email });
+    err.style.color = '#0f7a5a';
+    err.textContent = d.message;
+    $('loginPin').value = '';
+    $('loginPin').focus();
+  } catch (x) {
+    err.textContent = x.message;
+  } finally {
+    a.style.pointerEvents = '';
+    a.textContent = 'Forgot or change PIN? Email me a new PIN';
   }
 });
 
