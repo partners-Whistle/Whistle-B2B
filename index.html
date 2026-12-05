@@ -775,6 +775,8 @@ if ('serviceWorker' in navigator) {
       frame.src = DASH_URL + '?page=' + p + '&embed=1';
       tabs.querySelectorAll('button').forEach(t => t.classList.toggle('on', t.dataset.page === p));
       panel.classList.add('open');
+      const on = tabs.querySelector('button.on');
+      if (on) setTimeout(() => on.scrollIntoView({ inline: 'center', block: 'nearest' }), 50); // keep the open tab visible
     }
     tabs.querySelectorAll('button').forEach(t => t.addEventListener('click', () => show(t.dataset.page)));
     const b = old.cloneNode(true);
@@ -829,6 +831,8 @@ if ('serviceWorker' in navigator) {
       frame.src = url;
       tabs.querySelectorAll('button').forEach(t => t.classList.toggle('on', t.dataset.page === p));
       panel.classList.add('open');
+      const on = tabs.querySelector('button.on');
+      if (on) setTimeout(() => on.scrollIntoView({ inline: 'center', block: 'nearest' }), 50); // keep the open tab visible
     }
     tabs.querySelectorAll('button').forEach(t => t.addEventListener('click', () => show(t.dataset.page)));
     panel.querySelector('#pmsClose').addEventListener('click', () => panel.classList.remove('open'));
