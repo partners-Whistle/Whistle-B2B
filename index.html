@@ -836,6 +836,20 @@ if ('serviceWorker' in navigator) {
     }
     tabs.querySelectorAll('button').forEach(t => t.addEventListener('click', () => show(t.dataset.page)));
     panel.querySelector('#pmsClose').addEventListener('click', () => panel.classList.remove('open'));
+    // PMS pages ask the app to open their next page (e.g. Place Order → Mfg details) inside the app
+    window.addEventListener('message', e => {
+      if (!/^https:\/\/[a-z0-9-]+\.script\.googleusercontent\.com$/.test(e.origin)) return;
+      const msg = e.data;
+      if (!msg || msg.type !== 'pms-nav' || !/^https:\/\/script\.google\.com\//.test(String(msg.url))) return;
+      if (ios) { window.location.href = msg.url; return; }
+      frame.src = msg.url;
+      let pg = '';
+      try { pg = new URL(msg.url).searchParams.get('page') || ''; } catch (x) {}
+      tabs.querySelectorAll('button').forEach(t => t.classList.toggle('on', t.dataset.page === pg));
+      const on = tabs.querySelector('button.on');
+      if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+      panel.classList.add('open');
+    });
 
     // iPhone/iPad: no frame; show two large buttons that open the PMS page directly
     if (ios) {
