@@ -838,7 +838,7 @@ if ('serviceWorker' in navigator) {
     panel.querySelector('#pmsClose').addEventListener('click', () => panel.classList.remove('open'));
     // PMS pages ask the app to open their next page (e.g. Place Order → Mfg details) inside the app
     window.addEventListener('message', e => {
-      if (!/^https:\/\/[a-z0-9-]+\.script\.googleusercontent\.com$/.test(e.origin)) return;
+      if (!/^https:\/\/[a-z0-9-]*script\.googleusercontent\.com$/.test(e.origin)) return; // e.g. n-abc123-0lu-script.googleusercontent.com
       const msg = e.data;
       if (!msg || msg.type !== 'pms-nav' || !/^https:\/\/script\.google\.com\//.test(String(msg.url))) return;
       if (ios) { window.location.href = msg.url; return; }
