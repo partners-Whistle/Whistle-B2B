@@ -1,6 +1,6 @@
 // Service worker: caches the app shell so the app opens fast and can be installed.
 // Data calls to Apps Script always go to the network.
-const CACHE = 'whistle-b2b-v10';
+const CACHE = 'whistle-b2b-v11';
 const SHELL = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
