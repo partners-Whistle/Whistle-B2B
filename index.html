@@ -840,6 +840,8 @@ if ('serviceWorker' in navigator) {
     window.addEventListener('message', e => {
       if (!/^https:\/\/[a-z0-9-]*script\.googleusercontent\.com$/.test(e.origin)) return; // e.g. n-abc123-0lu-script.googleusercontent.com
       const msg = e.data;
+      // PMS tells the app which pages this person may open (RLS: 'PMS Access' tab / RLS PMS column)
+      if (msg && msg.type === 'pms-access' && Array.isArray(msg.pages)) { applyPmsAccess(msg.all ? null : msg.pages.map(String), true); return; }
       if (!msg || msg.type !== 'pms-nav' || !/^https:\/\/script\.google\.com\//.test(String(msg.url))) return;
       if (ios) { window.location.href = msg.url; return; }
       frame.src = msg.url;
@@ -859,6 +861,7 @@ if ('serviceWorker' in navigator) {
       pages.forEach(p => {
         const a = document.createElement('button');
         a.textContent = p[1];
+        a.dataset.page = p[0];
         a.style.cssText = 'padding:18px;border-radius:12px;border:1.5px solid #0f3d33;background:#fff;color:#0f3d33;font:inherit;cursor:pointer';
         a.addEventListener('click', () => show(p[0]));
         pick.appendChild(a);
@@ -867,8 +870,29 @@ if ('serviceWorker' in navigator) {
       tabs.remove();
     }
 
+    // ---------- PMS access: show only the tabs this person may open ----------
+    // PMS sends {type:'pms-access', all, pages} from every page it loads; remembered per signed-in user
+    function pmsKey() { return 'wb_pms_' + (S.user && S.user.email ? String(S.user.email).toLowerCase() : ''); }
+    function pmsButtons() { return panel.querySelectorAll('#pmsTabs button, button[data-page]'); }
+    function firstAllowed() { const b = Array.from(pmsButtons()).find(t => t.style.display !== 'none' && t.dataset.page); return b ? b.dataset.page : ''; }
+    function applyPmsAccess(allowed, fromPms) {
+      if (fromPms) lsSet(pmsKey(), JSON.stringify({ t: Date.now(), a: allowed }));
+      pmsButtons().forEach(t => { if (t.dataset.page) t.style.display = (!allowed || allowed.indexOf(t.dataset.page) > -1) ? '' : 'none'; });
+      btn.style.display = (allowed && !allowed.length) ? 'none' : '';   // no PMS access at all: no PMS button
+      // the open tab is not allowed: move to the first allowed one
+      const on = tabs.querySelector('button.on');
+      if (fromPms && panel.classList.contains('open') && on && on.style.display === 'none') { const f = firstAllowed(); if (f) show(f); }
+    }
+    window.applyPmsAccess = applyPmsAccess;
+    function loadPmsAccess() {   // remembered access is used for 30 min; after that all tabs show until PMS answers again
+      let a = null; try { const v = JSON.parse(lsGet(pmsKey()) || 'null'); if (v && Date.now() - v.t < 30 * 60 * 1000) a = v.a; } catch (x) {}
+      applyPmsAccess(Array.isArray(a) ? a : null, false);
+    }
+    loadPmsAccess();
+    window.addEventListener('focus', loadPmsAccess);   // another user signed in on this phone
+
     // Tapping PMS: Android/desktop opens on Onboard; iPhone opens the chooser
-    btn.addEventListener('click', () => { if (ios) panel.classList.add('open'); else show('partner_onboarding'); });
+    btn.addEventListener('click', () => { loadPmsAccess(); if (ios) panel.classList.add('open'); else show(firstAllowed() || 'partner_onboarding'); });
   })();
   /* ---------- start ---------- */
 if (S.token) showApp(); else showLogin();
