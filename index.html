@@ -457,6 +457,8 @@ async function init() {
     S.user = S.meta.user;
     lsSet('wb_user', JSON.stringify(S.user));
     $('userName').textContent = S.user.name;
+    // PMS tabs this person may open (from the API; works on iPhone too): the app hides the others
+    if (S.meta.pms && window.applyPmsAccess) window.applyPmsAccess(S.meta.pms.all ? null : (S.meta.pms.pages || []).map(String), true);
     $('filterBox').innerHTML = S.meta.filters.map(f => {
       const label = f.column.replace(/^(Current|Grouped)\s+/i, '');
       return '<select data-col="' + esc(f.column) + '" aria-label="Filter by ' + esc(label) + '">' +
