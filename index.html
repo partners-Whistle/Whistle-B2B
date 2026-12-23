@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>B2B Whistle Report</title>
+<title>B2B Whistle</title>
 <style>
   :root {
     --ink: #0F3A40;
@@ -252,7 +252,7 @@
 <section id="loginView" hidden>
   <form class="login-card" id="loginForm" novalidate>
     <img src="icons/icon-192.png" alt="">
-    <h1>B2B Whistle Report</h1>
+    <h1>B2B Whistle</h1>
     <p>Sign in with your work email and app PIN.</p>
     <label class="field"><span>Email</span>
       <input id="loginEmail" type="email" autocomplete="username" inputmode="email" required>
@@ -262,8 +262,28 @@
     </label>
     <p class="form-error" id="loginError" role="alert"></p>
     <button class="btn btn-primary" type="submit" id="loginBtn">Sign in</button>
-    <p style="margin:16px 0 0;font-size:14px"><a href="#" id="forgotPin" style="color:#0f7a5a;font-weight:600">Send a new PIN to email</a></p>
+    <p style="margin:16px 0 0;font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px"><a href="#" id="forgotPin" style="color:#0f7a5a;font-weight:600">Send a new PIN to email</a><a href="#" id="resetPinLink" style="color:#0f7a5a;font-weight:600">Reset PIN</a></p>
     <p style="margin:8px 0 0;font-size:14px">Don’t have a PIN? Ask your admin to add you.</p>
+  </form>
+  <form class="login-card" id="pinForm" novalidate hidden>
+    <p style="margin:0 0 16px;font-size:14px"><a href="#" id="pinBack" style="color:#0f7a5a;font-weight:600;text-decoration:none">← Back to sign in</a></p>
+    <h1>Reset your PIN</h1>
+    <p>Enter your current PIN, then choose a new one.</p>
+    <label class="field"><span>Email</span>
+      <input id="pinEmail" type="email" autocomplete="username" inputmode="email" required>
+    </label>
+    <label class="field"><span>Current PIN</span>
+      <input id="pinCurrent" type="password" autocomplete="current-password" inputmode="numeric" required>
+    </label>
+    <label class="field"><span>New PIN</span>
+      <input id="pinNew" type="password" autocomplete="new-password" inputmode="numeric" maxlength="8" required>
+    </label>
+    <label class="field"><span>Confirm new PIN</span>
+      <input id="pinNew2" type="password" autocomplete="new-password" inputmode="numeric" maxlength="8" required>
+    </label>
+    <p style="margin:-8px 0 8px;font-size:13px">4 to 8 digits, different from your current PIN.</p>
+    <p class="form-error" id="pinError" role="alert"></p>
+    <button class="btn btn-primary" type="submit" id="pinBtn">Save new PIN</button>
   </form>
 </section>
 
@@ -375,6 +395,8 @@ function showLogin(message) {
   document.body.classList.remove('app');
   $('appView').hidden = true;
   $('loginView').hidden = false;
+  $('loginForm').hidden = false;
+  $('pinForm').hidden = true;
   $('loginError').textContent = message || '';
   if (S.user && S.user.email) $('loginEmail').value = S.user.email;
   ($('loginEmail').value ? $('loginPin') : $('loginEmail')).focus();
@@ -441,6 +463,47 @@ $('forgotPin').addEventListener('click', async e => {
   } finally {
     a.style.pointerEvents = '';
     a.textContent = 'Send a new PIN to email';
+  }
+});
+
+/* ---------- reset PIN: current PIN + new PIN (checked by the API) ---------- */
+function showPinForm(show) {
+  $('loginForm').hidden = show;
+  $('pinForm').hidden = !show;
+  $('pinError').textContent = '';
+  if (show) {
+    $('pinEmail').value = $('loginEmail').value.trim();
+    ($('pinEmail').value ? $('pinCurrent') : $('pinEmail')).focus();
+  }
+}
+$('resetPinLink').addEventListener('click', e => { e.preventDefault(); showPinForm(true); });
+$('pinBack').addEventListener('click', e => { e.preventDefault(); showPinForm(false); });
+$('pinForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('pinError');
+  err.style.color = '';
+  const email = $('pinEmail').value.trim();
+  const pin = $('pinCurrent').value.trim();
+  const newPin = $('pinNew').value.trim();
+  if (!email || !pin || !newPin) { err.textContent = 'Fill in your email, current PIN and new PIN.'; return; }
+  if (!/^\d{4,8}$/.test(newPin)) { err.textContent = 'New PIN must be 4 to 8 digits.'; return; }
+  if (newPin !== $('pinNew2').value.trim()) { err.textContent = 'The two new PINs do not match.'; return; }
+  if (newPin === pin) { err.textContent = 'Choose a PIN different from your current one.'; return; }
+  $('pinBtn').disabled = true;
+  $('pinBtn').textContent = 'Saving…';
+  try {
+    const d = await api('changePin', { email: email, pin: pin, newPin: newPin });
+    ['pinCurrent', 'pinNew', 'pinNew2'].forEach(id => { $(id).value = ''; });
+    showPinForm(false);
+    $('loginEmail').value = email;
+    $('loginError').style.color = '#0f7a5a';
+    $('loginError').textContent = d.message || 'Your PIN has been changed. Sign in with your new PIN.';
+    $('loginPin').focus();
+  } catch (x) {
+    err.textContent = x.message;
+  } finally {
+    $('pinBtn').disabled = false;
+    $('pinBtn').textContent = 'Save new PIN';
   }
 });
 
